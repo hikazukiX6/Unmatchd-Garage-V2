@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Checkout / Booking</h2>
+    <p>Confirm your details and book your services.</p>
+  </section>
+
+  <section class="checkout-wrap">
+    <!--LEFT:BookingForm-->
+    <div class="checkout-card">
+      <h3>Booking Details</h3>
+
+      <form id="checkoutForm" class="checkout-form">
+        <div class="form-row">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="fullName" required>
+          </div>
+          <div>
+            <label>Phone Number</label>
+            <input type="tel" id="phone" required placeholder="e.g. 0123456789">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Preferred Date</label>
+            <input type="date" id="date" required>
+          </div>
+          <div>
+            <label>Preferred Time</label>
+            <input type="time" id="time" required>
+          </div>
+        </div>
+
+        <label>Service Location</label>
+        <select id="location" required>
+          <option value="">Select location</option>
+          <option>Cyberjaya</option>
+          <option>Putrajaya</option>
+          <option>Kuala Lumpur</option>
+          <option>Other (state in notes)</option>
+        </select>
+
+        <label>Notes (optional)</label>
+        <textarea id="notes" rows="4" placeholder="Car model, meet point, special request..."></textarea>
+
+        <button type="submit" class="btn-auth">Confirm Booking</button>
+      </form>
+    </div>
+    <!--RIGHT:Order Summary-->
+    <div class="checkout-card">
+      <h3>Order Summary</h3>
+
+      <div id="summaryList" class="summary-list"></div>
+
+      <hr class="sum-line">
+
+      <div class="sum-row">
+        <span>Subtotal</span>
+        <span id="subtotalText">RM 0</span>
+      </div>
+      <div class="sum-row">
+        <span>Service Fee</span>
+        <span id="feeText">RM 0</span>
+      </div>
+      <div class="sum-row total">
+        <span>Total</span>
+        <span id="totalText">RM 0</span>
+      </div>
+
+      <p class="muted" style="margin-top:10px;">
+        You will proceed to payment after confirming.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  const cartKey = `cart_${user.email}`;
+  const cart = JSON.parse(localStorage.getItem(cartKey) || "[]");
+
+  const summaryList = document.getElementById("summaryList");
+  const subtotalText = document.getElementById("subtotalText");
+  const feeText = document.getElementById("feeText");
+  const totalText = document.getElementById("totalText");
+
+  function calcTotals(cart) {
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const fee = subtotal > 0 ? 5 : 0;
+    const total = subtotal + fee;
+    return { subtotal, fee, total };
+  }
+
+  function renderSummary() {
+    summaryList.innerHTML = "";
+
+    if (cart.length === 0) {
+      summaryList.innerHTML = `<p class="muted">Cart is empty. Go add services first 🔥</p>`;
+      subtotalText.textContent = "RM 0";
+      feeText.textContent = "RM 0";
+      totalText.textContent = "RM 0";
+      return;
+    }
+
+    cart.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "summary-item";
+      row.innerHTML = `
+        <div>
+          <strong>${item.name}</strong><br>
+          <small>RM ${item.price} × ${item.qty}</small>
+        </div>
+        <div><strong>RM ${item.price * item.qty}</strong></div>
+      `;
+      summaryList.appendChild(row);
+    });
+
+    const { subtotal, fee, total } = calcTotals(cart);
+    subtotalText.textContent = `RM ${subtotal}`;
+    feeText.textContent = `RM ${fee}`;
+    totalText.textContent = `RM ${total}`;
+  }
+
+  renderSummary();
+
+  //prefill name from user username
+  const fullName = document.getElementById("fullName");
+  if (fullName) fullName.value = user.name || "";
+
+  const form = document.getElementById("checkoutForm");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    if (cart.length === 0) {
+      alert("Cart empty bro 😭");
+      window.location.href = "../Core user pages/products.html";
+      return;
+    }
+
+    const { subtotal, fee, total } = calcTotals(cart);
+
+    const order = {
+      orderId: "ORD-" + Date.now(),
+      userEmail: user.email,
+      customerName: document.getElementById("fullName").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      date: document.getElementById("date").value,
+      time: document.getElementById("time").value,
+      location: document.getElementById("location").value,
+      notes: document.getElementById("notes").value.trim(),
+      items: cart,
+      subtotal,
+      fee,
+      total,
+      status: "Pending Payment",
+      createdAt: new Date().toISOString()
+    };
+
+    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+    orders.push(order);
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    //save the last order for payment page
+    localStorage.setItem("lastOrder", JSON.stringify(order));
+
+    //clear cart after booking confirm
+    localStorage.removeItem(cartKey);
+    alert("Booking confirmed ✅ Proceeding to payment...");
+    window.location.href = "../Core user pages/payment.html";
+  });
+});
+</script>
+
+</body>
+</html>

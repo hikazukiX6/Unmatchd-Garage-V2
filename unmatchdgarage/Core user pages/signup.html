@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body class="auth-page">
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<main class="container">
+  <div class="auth-card">
+    <h2>Create Your Account</h2>
+
+    <form id="signupForm">
+      <label>Full Name</label>
+      <input type="text" id="name" required>
+
+      <label>Email</label>
+      <input type="email" id="email" required>
+
+      <label>Password</label>
+      <input type="password" id="password" required minlength="6">
+
+      <label>Confirm Password</label>
+      <input type="password" id="confirmPassword" required minlength="6">
+
+      <button type="submit" class="btn-auth">Sign Up</button>
+    </form>
+
+    <p class="switch">Already have an account? <a href="../Core user pages/login.html">Login</a></p>
+  </div>
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("signupForm");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match! 😭");
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    const exists = users.some(u => u.email === email);
+    if (exists) {
+      alert("This email is already registered bro 💀");
+      return;
+    }
+
+const newUser = { id: Date.now(), name, email, password, role: "user" };
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    //autologin after signup
+    localStorage.setItem("currentUser", JSON.stringify(newUser));
+
+    alert("Account created ✅ Welcome to Unmatchd Garage! 🔥");
+    window.location.href = "../Core user pages/user-dashboard.html";
+  });
+});
+</script>
+</body>
+</html>

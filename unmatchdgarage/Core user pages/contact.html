@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+ <nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Contact Us</h2>
+    <p>Got a build, service request, or collab idea? Hit us up.</p>
+  </section>
+
+  <section class="contact-grid">
+    <!--Left-->
+    <div class="contact-card">
+      <h3>Reach Us</h3>
+
+      <div class="contact-info">
+        <p><strong>Email:</strong> unmatchdgarage@example.com</p>
+        <p><strong>Phone:</strong> +60 12-345 6789</p>
+        <p><strong>Location:</strong> Cyberjaya, Selangor</p>
+        <p><strong>Hours:</strong> Mon–Sat (10AM – 10PM)</p>
+      </div>
+
+      <div class="contact-actions">
+        <a class="btn2 primary full" href="mailto:unmatchdgarage@gmail.com">Email Us</a>
+        <a class="btn2 full" href="../Core user pages/products.html">Browse Services</a>
+      </div>
+
+      <h3 style="margin-top:18px;">Send a Message</h3>
+
+      <form id="contactForm" class="checkout-form">
+        <label>Your Name</label>
+        <input type="text" id="cName" required>
+
+        <label>Your Email</label>
+        <input type="email" id="cEmail" required>
+
+        <label>Subject</label>
+        <input type="text" id="cSubject" required>
+
+        <label>Message</label>
+        <textarea id="cMessage" rows="5" required placeholder="Tell us what you need..."></textarea>
+
+        <button class="btn-auth" type="submit">Send</button>
+      </form>
+
+      <p class="muted" id="contactStatus" style="margin-top:10px;"></p>
+    </div>
+
+    <!--Right-->
+    <div class="contact-card">
+      <h3>Find Us</h3>
+      <p class="muted">Map preview (Cyberjaya)</p>
+
+      <div class="map-wrap">
+        <iframe
+          title="Unmatchd Garage Location"
+          src="https://www.google.com/maps?q=Cyberjaya&output=embed"
+          loading="lazy">
+        </iframe>
+      </div>
+
+      <div class="map-note">
+        <p class="muted">
+          Note from Hadif: Map requires internet connection. For offline demo, this section will act as placeholder.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script> //js logic
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("contactForm");
+  const status = document.getElementById("contactStatus");
+
+  function getMsgs(){
+    return JSON.parse(localStorage.getItem("messages") || "[]");
+  }
+  function setMsgs(list){
+    localStorage.setItem("messages", JSON.stringify(list));
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const msg = {
+      id: "MSG-" + Date.now(),
+      name: document.getElementById("cName").value.trim(),
+      email: document.getElementById("cEmail").value.trim(),
+      subject: document.getElementById("cSubject").value.trim(),
+      message: document.getElementById("cMessage").value.trim(),
+      createdAt: new Date().toISOString()
+    };
+
+    const list = getMsgs();
+    list.push(msg);
+    setMsgs(list);
+
+    form.reset();
+    status.textContent = "Message sent ✅ (saved locally for demo)";
+  });
+});
+</script>
+
+</body>
+</html>

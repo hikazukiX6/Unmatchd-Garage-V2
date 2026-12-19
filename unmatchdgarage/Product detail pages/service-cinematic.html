@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+
+  <section class="car-hero">
+    <img src="../assets/img/cinematic.jpg" alt="Cinematic Package" class="car-main-img">
+  </section>
+
+  <section class="car-info">
+    <div class="car-left">
+      <h2 class="car-title">Cinematic Package</h2>
+      <span class="car-badge">Cinematics</span>
+
+      <p class="car-desc">
+        Professional automotive cinematic filming designed to capture motion,
+        detail, and atmosphere. Perfect for car meets, showcases, or personal builds.
+      </p>
+
+      <div class="car-specs">
+        <div><strong>Includes:</strong> Rolling shots, static shots, drone (optional)</div>
+        <div><strong>Editing:</strong> Color grading + music sync</div>
+        <div><strong>Delivery:</strong> 4K cinematic video</div>
+        <div><strong>Duration:</strong> 1–2 minute edit</div>
+      </div>
+
+      <div class="car-actions">
+        <button class="btn2">Save</button>
+        <button class="btn2 primary" id="addServiceBtn">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="car-right">
+      <h3>Gallery</h3>
+      <div class="car-gallery">
+        <img src="../assets/img/cinematic-1.jpg">
+        <img src="../assets/img/cinematic-2.jpg">
+        <img src="../assets/img/cinematic-3.jpg">
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script> //ADD TO CART LOGIC
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  const btn = document.getElementById("addServiceBtn");
+
+  btn.addEventListener("click", () => {
+    if (!user) {
+      alert("Login required to book service 😭");
+      window.location.href = "../Core user pages/login.html";
+      return;
+    }
+
+    const cartKey = `cart_${user.email}`;
+    const cart = JSON.parse(localStorage.getItem(cartKey) || "[]");
+
+    const item = { id: "svc-cine", name: "Cinematic Package", price: 120, qty: 1 };
+
+    const existing = cart.find(x => x.id === item.id);
+    if (existing) existing.qty += 1;
+    else cart.push(item);
+
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+    alert("Service added to cart 🎥🔥");
+  });
+
+});
+</script>
+
+</body>
+</html>

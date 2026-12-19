@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Unmatchd Garage</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">
+      <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+    </div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+  </header>
+
+  <section class="hero">
+    <h1>Admin Panel</h1>
+    <p>Manage orders, reviews, and sales reports.</p>
+  </section>
+
+  <main class="container">
+    <section class="page-head">
+      <h2>Admin Dashboard</h2>
+      <p id="adminWelcome">Loading...</p>
+    </section>
+    <section class="admin-grid">
+
+  <!-- Manage Products -->
+  <div class="admin-card">
+    <h3>Manage Products</h3>
+    <p>Add, edit, or delete cars & services.</p>
+    <div class="admin-actions">
+      <a href="admin-products.html" class="btn2 primary">Manage Products</a>
+    </div>
+  </div>
+
+  <!-- Manage Members -->
+  <div class="admin-card">
+    <h3>Manage Members</h3>
+    <p>View, add, update, or remove users.</p>
+    <div class="admin-actions">
+      <a href="admin-members.html" class="btn2 primary">Manage Members</a>
+    </div>
+  </div>
+
+  <!-- Manage Staff -->
+  <div class="admin-card">
+    <h3>Manage Staff</h3>
+    <p>Control staff accounts and roles.</p>
+    <div class="admin-actions">
+      <a href="admin-staff.html" class="btn2 primary">Manage Staff</a>
+    </div>
+  </div>
+</section>
+
+    <section class="dash-grid">
+      <div class="dash-card">
+        <h3>Manage Orders</h3>
+        <p>View customer bookings, update status, and track payments.</p>
+        <a class="btn2 primary" href="../Admin pages/admin-orders.html">Go to Orders</a>
+      </div>
+
+      <div class="dash-card">
+        <h3>Sales Report</h3>
+        <p>View total revenue, paid orders count, and print a report.</p>
+        <a class="btn2" href="../Admin pages/admin-sales-report.html">View Sales Report</a>
+      </div>
+
+      <div class="dash-card">
+        <h3>View Messages</h3>
+        <p>Read messages submitted through the contact form.</p>
+        <a class="btn2" href="../Admin pages/admin-messages.html">View Messages</a>
+      </div>
+
+      <div class="dash-card">
+        <h3>View Reviews</h3>
+        <p>See customer ratings and comments.</p>
+        <a class="btn2" href="../Admin pages/admin-reviews.html">View Reviews</a>
+      </div>
+    </section>
+
+    <section class="about-card" style="margin-top:18px;">
+      <h3>Quick Stats</h3>
+      <div class="car-specs" id="adminStats">
+        <div><strong>Total Orders:</strong> -</div>
+        <div><strong>Paid Orders:</strong> -</div>
+        <div><strong>Total Revenue:</strong> RM -</div>
+        <div><strong>Messages:</strong> -</div>
+        <div><strong>Reviews:</strong> -</div>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <p>© 2026 Unmatchd Garage | Admin Panel</p>
+  </footer>
+  <!--dashboard logic-->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      //ADMIN PROTECTION
+      const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+      if (!user || user.role !== "admin") {
+        alert("Admins only 💀");
+        window.location.href = "../Core user pages/login.html"; //SEND USER BACK TO LOGIN IF THEY'RE NOT ADMIN LOL
+        return;
+      }
+      document.getElementById("adminWelcome").textContent =
+        `Welcome, ${user.name} (Admin) 👑`;
+
+      //stats
+      const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+      const paidOrders = orders.filter(o => o.status === "Paid");
+      const revenue = paidOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      const msgs = JSON.parse(localStorage.getItem("messages") || "[]");
+      const reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+
+      document.getElementById("adminStats").innerHTML = `
+        <div><strong>Total Orders:</strong> ${orders.length}</div>
+        <div><strong>Paid Orders:</strong> ${paidOrders.length}</div>
+        <div><strong>Total Revenue:</strong> RM ${revenue}</div>
+        <div><strong>Messages:</strong> ${msgs.length}</div>
+        <div><strong>Reviews:</strong> ${reviews.length}</div>
+      `;
+    });
+  </script>
+</body>
+</html>

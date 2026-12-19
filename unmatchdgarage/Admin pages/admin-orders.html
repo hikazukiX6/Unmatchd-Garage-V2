@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Orders | Unmatchd Garage</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+
+  <!--adminfolder navbar (fixed path this time) -->
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Manage Orders</h1>
+  <p>View, update, and manage customer bookings.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Orders / Bookings</h2>
+    <p class="muted">Admin only. Orders are stored in localStorage (demo).</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div class="search-wrap" style="max-width:520px;">
+      <input id="orderSearch" type="text" placeholder="Search by Order ID / Name / Email...">
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2" id="refreshBtn">Refresh</button>
+      <button class="btn2 primary" id="printBtn">Print</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Quick Summary</h3>
+    <div class="car-specs" id="orderStats">
+      <div><strong>Total Orders:</strong> -</div>
+      <div><strong>Paid:</strong> -</div>
+      <div><strong>Pending:</strong> -</div>
+      <div><strong>Revenue (Paid):</strong> RM -</div>
+    </div>
+  </section>
+
+  <section id="ordersList" class="admin-orders" style="margin-top:16px;"></section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  //ADMIN PROTECTION
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  if (user.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const ordersList = document.getElementById("ordersList");
+  const orderSearch = document.getElementById("orderSearch");
+  const refreshBtn = document.getElementById("refreshBtn");
+  const printBtn = document.getElementById("printBtn");
+  const orderStats = document.getElementById("orderStats");
+
+  function getOrders() {
+    return JSON.parse(localStorage.getItem("orders") || "[]");
+  }
+
+  function setOrders(list) {
+    localStorage.setItem("orders", JSON.stringify(list));
+  }
+
+  function calcStats(list) {
+    const paid = list.filter(o => o.status === "Paid");
+    const pending = list.filter(o => o.status === "Pending Payment");
+    const revenue = paid.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+    orderStats.innerHTML = `
+      <div><strong>Total Orders:</strong> ${list.length}</div>
+      <div><strong>Paid:</strong> ${paid.length}</div>
+      <div><strong>Pending:</strong> ${pending.length}</div>
+      <div><strong>Revenue (Paid):</strong> RM ${revenue}</div>
+    `;
+  }
+
+  function render(list) {
+    ordersList.innerHTML = "";
+
+    if (list.length === 0) {
+      ordersList.innerHTML = `<div class="about-card"><p class="muted">No orders found.</p></div>`;
+      calcStats(list);
+      return;
+    }
+
+    calcStats(list);
+
+    list.slice().reverse().forEach(order => {
+      const card = document.createElement("div");
+      card.className = "about-card";
+      card.style.marginBottom = "12px";
+
+      const itemsText = (order.items || [])
+        .map(i => `${i.name} (x${i.qty})`)
+        .join(", ");
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0;">${order.orderId}</h3>
+            <p class="muted" style="margin:6px 0 0;">
+              <strong>${order.customerName || "-"}</strong> • ${order.userEmail || "-"}
+            </p>
+            <p class="muted" style="margin:6px 0 0;">
+              Booking: ${order.date || "-"} @ ${order.time || "-"} • ${order.location || "-"}
+            </p>
+          </div>
+
+          <div style="text-align:right; min-width:220px;">
+            <p style="margin:0;"><strong>Total:</strong> RM ${order.total || 0}</p>
+            <p class="muted" style="margin:6px 0 0;">Created: ${new Date(order.createdAt || Date.now()).toLocaleString()}</p>
+          </div>
+        </div>
+
+        <hr class="sum-line">
+
+        <p class="muted" style="margin:8px 0;"><strong>Items:</strong> ${itemsText || "-"}</p>
+        <p class="muted" style="margin:8px 0;"><strong>Notes:</strong> ${order.notes ? order.notes : "—"}</p>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+          <label class="muted" style="margin:0;">Status:</label>
+          <select class="statusSelect" data-id="${order.orderId}">
+            <option ${order.status==="Pending Payment"?"selected":""}>Pending Payment</option>
+            <option ${order.status==="Paid"?"selected":""}>Paid</option>
+            <option ${order.status==="Completed"?"selected":""}>Completed</option>
+            <option ${order.status==="Cancelled"?"selected":""}>Cancelled</option>
+          </select>
+
+          <button class="btn2 primary saveBtn" data-id="${order.orderId}">Save</button>
+          <button class="btn2 deleteBtn" data-id="${order.orderId}">Delete</button>
+        </div>
+      `;
+
+      ordersList.appendChild(card);
+    });
+
+    //save status
+    document.querySelectorAll(".saveBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const select = document.querySelector(`.statusSelect[data-id="${id}"]`);
+        const newStatus = select.value;
+
+        const orders = getOrders();
+        const idx = orders.findIndex(o => o.orderId === id);
+        if (idx !== -1) {
+          orders[idx].status = newStatus;
+          orders[idx].updatedAt = new Date().toISOString();
+          setOrders(orders);
+          alert("Order updated ✅");
+          load();
+        }
+      });
+    });
+
+    //delete order
+    document.querySelectorAll(".deleteBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (!confirm(`Delete order ${id}?`)) return;
+
+        const orders = getOrders().filter(o => o.orderId !== id);
+        setOrders(orders);
+        alert("Order deleted 🗑️");
+        load();
+      });
+    });
+  }
+
+  function load() {
+    const q = (orderSearch.value || "").toLowerCase();
+    const orders = getOrders();
+
+    const filtered = orders.filter(o => {
+      const hay = `${o.orderId} ${o.customerName} ${o.userEmail}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    render(filtered);
+  }
+
+  orderSearch.addEventListener("input", load);
+  refreshBtn.addEventListener("click", load);
+  printBtn.addEventListener("click", () => window.print());
+
+  load();
+});
+</script>
+
+</body>
+</html>

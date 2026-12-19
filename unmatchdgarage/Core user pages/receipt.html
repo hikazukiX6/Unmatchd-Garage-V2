@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+  <nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+<main class="container">
+  <section class="page-head">
+    <h2>Receipt</h2>
+    <p>Thank you! Your booking is confirmed.</p>
+  </section>
+
+  <section class="receipt-card" id="receiptArea">
+    <div class="receipt-top">
+      <div>
+        <h3>Unmatchd Garage</h3>
+        <p class="muted">Precision Meets Brute Force</p>
+      </div>
+      <div class="receipt-meta">
+        <p><strong>Order ID:</strong> <span id="rOrderId">-</span></p>
+        <p><strong>Status:</strong> <span id="rStatus">-</span></p>
+        <p><strong>Paid Via:</strong> <span id="rMethod">-</span></p>
+        <p><strong>Date:</strong> <span id="rDate">-</span></p>
+      </div>
+    </div>
+
+    <hr class="sum-line">
+
+    <div class="receipt-info">
+      <p><strong>Customer:</strong> <span id="rName">-</span></p>
+      <p><strong>Email:</strong> <span id="rEmail">-</span></p>
+      <p><strong>Phone:</strong> <span id="rPhone">-</span></p>
+      <p><strong>Booking:</strong> <span id="rBooking">-</span></p>
+      <p><strong>Location:</strong> <span id="rLocation">-</span></p>
+      <p><strong>Notes:</strong> <span id="rNotes">-</span></p>
+    </div>
+
+    <hr class="sum-line">
+
+    <div class="receipt-table-wrap">
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="rItems"></tbody>
+      </table>
+    </div>
+    <hr class="sum-line">
+    <div class="receipt-totals">
+      <div class="sum-row">
+        <span>Subtotal</span>
+        <span id="rSubtotal">RM 0</span>
+      </div>
+      <div class="sum-row">
+        <span>Service Fee</span>
+        <span id="rFee">RM 0</span>
+      </div>
+      <div class="sum-row total">
+        <span>Total</span>
+        <span id="rTotal">RM 0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="receipt-actions no-print">
+    <button class="btn-auth" id="printBtn">Print Receipt</button>
+    <a class="btn2 full" href="../Core user pages/user-dashboard.html">Back to Dashboard</a>
+    <a class="btn2 full" href="../Core user pages/products.html">Browse More</a>
+  </section>
+</main>
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  const order = JSON.parse(localStorage.getItem("lastOrder") || "null");
+  if (!order) {
+    alert("No receipt found 💀");
+    window.location.href = "../Core user pages/products.html";
+    return;
+  }
+  //fill meta
+  document.getElementById("rOrderId").textContent = order.orderId || "-";
+  document.getElementById("rStatus").textContent = order.status || "-";
+  document.getElementById("rMethod").textContent = order.paymentMethod || "—";
+  document.getElementById("rDate").textContent = new Date(order.paidAt || order.createdAt || Date.now()).toLocaleString();
+  //customer info
+  document.getElementById("rName").textContent = order.customerName || user.name || "-";
+  document.getElementById("rEmail").textContent = order.userEmail || user.email || "-";
+  document.getElementById("rPhone").textContent = order.phone || "-";
+  document.getElementById("rBooking").textContent = `${order.date || "-"} @ ${order.time || "-"}`;
+  document.getElementById("rLocation").textContent = order.location || "-";
+  document.getElementById("rNotes").textContent = order.notes ? order.notes : "—";
+  //items table
+  const tbody = document.getElementById("rItems");
+  tbody.innerHTML = "";
+
+  (order.items || []).forEach(item => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.name}</td>
+      <td>${item.qty}</td>
+      <td>RM ${item.price}</td>
+      <td>RM ${item.price * item.qty}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  //totals
+  document.getElementById("rSubtotal").textContent = `RM ${order.subtotal || 0}`;
+  document.getElementById("rFee").textContent = `RM ${order.fee || 0}`;
+  document.getElementById("rTotal").textContent = `RM ${order.total || 0}`;
+  //print receipt
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+<main class="container">
+     <section class="page-head">
+  <h2>Cars & Services</h2>
+  <p>Browse builds and choose the service you desire.</p>
+</section>
+
+<section class="toolbar">
+  <div class="chips" id="chips">
+    <button class="chip active" data-category="all">All</button>
+    <button class="chip" data-category="JDM">JDM</button>
+    <button class="chip" data-category="EUDM">EUDM</button>
+    <button class="chip" data-category="USDM">USDM</button>
+    <button class="chip" data-category="Cinematics">Cinematics</button>
+    <button class="chip" data-category="Detailing">Detailing</button>
+    <button class="chip" data-category="Wraps">Wraps</button>
+  </div>
+
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search cars/services...">
+    <span class="cart-badge" id="cartCount">0</span>
+  </div>
+</section>
+
+<section class="grid" id="productGrid">
+</section>
+<!--JAVASCRIPT WILL SHOW CARDS(NOT IN THIS HTML)-->
+</main>
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+
+</body>
+</html>

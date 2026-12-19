@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+ <nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+  <section class="page-head">
+    <h2>Your Cart</h2>
+    <p>Review your selected services before checkout.</p>
+  </section>
+
+  <section class="cart-wrap">
+    <div class="cart-list" id="cartList">
+      <!--main.JS will show cart items-->
+    </div>
+
+    <div class="cart-summary">
+      <h3>Summary</h3>
+      <div class="sum-row">
+        <span>Subtotal</span>
+        <span id="subtotalText">RM 0</span>
+      </div>
+      <div class="sum-row">
+        <span>Service Fee</span>
+        <span id="feeText">RM 0</span>
+      </div>
+      <hr class="sum-line">
+      <div class="sum-row total">
+        <span>Total</span>
+        <span id="totalText">RM 0</span>
+      </div>
+
+      <a href="../Core user pages/checkout.html" class="btn2 primary full" id="checkoutBtn">Proceed to Checkout</a>
+      <a href="../Core user pages/products.html" class="btn2 full">Continue Browsing</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  //srequire login
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  const cartKey = `cart_${user.email}`;
+  const cartList = document.getElementById("cartList");
+  const subtotalText = document.getElementById("subtotalText");
+  const feeText = document.getElementById("feeText");
+  const totalText = document.getElementById("totalText");
+  const checkoutBtn = document.getElementById("checkoutBtn");
+
+  function getCart() {
+    return JSON.parse(localStorage.getItem(cartKey) || "[]");
+  }
+
+  function setCart(cart) {
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+  }
+
+  function calcTotals(cart) {
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const fee = subtotal > 0 ? 5 : 0; //small fee
+    const total = subtotal + fee;
+    return { subtotal, fee, total };
+  }
+
+  function render() {
+    const cart = getCart();
+    cartList.innerHTML = "";
+
+    if (cart.length === 0) {
+      cartList.innerHTML = `<div class="empty">Your cart is empty. Go add some services!🔥</div>`;
+      subtotalText.textContent = "RM 0";
+      feeText.textContent = "RM 0";
+      totalText.textContent = "RM 0";
+      checkoutBtn.classList.add("disabled");
+      checkoutBtn.style.pointerEvents = "none";
+      checkoutBtn.style.opacity = "0.6";
+      return;
+    }
+
+    checkoutBtn.classList.remove("disabled");
+    checkoutBtn.style.pointerEvents = "auto";
+    checkoutBtn.style.opacity = "1";
+
+    cart.forEach((item, i) => {
+      const row = document.createElement("div");
+      row.className = "cart-item";
+      row.innerHTML = `
+        <div class="cart-left">
+          <h4>${item.name}</h4>
+          <p>RM ${item.price} each</p>
+        </div>
+
+        <div style="display:flex; align-items:center;">
+          <div class="qty">
+            <button data-action="minus" data-index="${i}">-</button>
+            <span>${item.qty}</span>
+            <button data-action="plus" data-index="${i}">+</button>
+          </div>
+          <button class="remove-btn" data-action="remove" data-index="${i}">Remove</button>
+        </div>
+      `;
+      cartList.appendChild(row);
+    });
+
+    const { subtotal, fee, total } = calcTotals(cart);
+    subtotalText.textContent = `RM ${subtotal}`;
+    feeText.textContent = `RM ${fee}`;
+    totalText.textContent = `RM ${total}`;
+  }
+
+  cartList.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    const index = Number(btn.dataset.index);
+
+    const cart = getCart();
+    if (!cart[index]) return;
+
+    if (action === "plus") {
+      cart[index].qty += 1;
+    }
+
+    if (action === "minus") {
+      cart[index].qty -= 1;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+    }
+
+    if (action === "remove") {
+      cart.splice(index, 1);
+    }
+
+    setCart(cart);
+    render();
+  });
+
+  render();
+});
+</script>
+
+</body>
+</html>

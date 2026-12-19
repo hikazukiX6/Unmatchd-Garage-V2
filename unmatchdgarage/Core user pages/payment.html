@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Payment</h2>
+    <p>Complete payment to confirm your booking.</p>
+  </section>
+
+  <section class="pay-wrap">
+    <div class="pay-card">
+      <h3>Payment Method</h3>
+
+      <form id="paymentForm" class="checkout-form">
+        <label>Select Method</label>
+        <select id="method" required>
+          <option value="">Choose a method</option>
+          <option value="Card">Card</option>
+          <option value="Online Banking">Online Banking</option>
+          <option value="E-Wallet">E-Wallet</option>
+        </select>
+
+        <div id="cardFields">
+          <label>Cardholder Name</label>
+          <input type="text" id="cardName" placeholder="Name on card">
+
+          <label>Card Number</label>
+          <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+
+          <div class="form-row">
+            <div>
+              <label>Expiry</label>
+              <input type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div>
+              <label>CVV</label>
+              <input type="password" id="cvv" placeholder="***" maxlength="3">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-auth">Pay Now</button>
+      </form>
+
+      <p class="muted" style="margin-top:10px;">
+        Demo payment only (no real transactions).
+      </p>
+    </div>
+
+    <div class="pay-card">
+      <h3>Order Summary</h3>
+
+      <div class="summary-list" id="paySummary"></div>
+
+      <hr class="sum-line">
+
+      <div class="sum-row total">
+        <span>Total</span>
+        <span id="payTotal">RM 0</span>
+      </div>
+
+      <p class="muted" style="margin-top:10px;">
+        Order ID: <span id="orderIdText">-</span>
+      </p>
+    </div>
+  </section>
+
+</main>
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+  const lastOrder = JSON.parse(localStorage.getItem("lastOrder") || "null");
+  if (!lastOrder) {
+    alert("No pending order found 💀");
+    window.location.href = "../Core user pages/products.html";
+    return;
+  }
+
+  //render summary
+  const paySummary = document.getElementById("paySummary");
+  const payTotal = document.getElementById("payTotal");
+  const orderIdText = document.getElementById("orderIdText");
+
+  orderIdText.textContent = lastOrder.orderId;
+  payTotal.textContent = `RM ${lastOrder.total}`;
+
+  paySummary.innerHTML = "";
+  lastOrder.items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "summary-item";
+    row.innerHTML = `
+      <div>
+        <strong>${item.name}</strong><br>
+        <small>RM ${item.price} × ${item.qty}</small>
+      </div>
+      <div><strong>RM ${item.price * item.qty}</strong></div>
+    `;
+    paySummary.appendChild(row);
+  });
+
+  //method changing thing
+  const method = document.getElementById("method");
+  const cardFields = document.getElementById("cardFields");
+  cardFields.style.display = "none";
+
+  method.addEventListener("change", () => {
+    if (method.value === "Card") cardFields.style.display = "block";
+    else cardFields.style.display = "none";
+  });
+
+  //fake pay now for demo
+  const form = document.getElementById("paymentForm");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    if (!method.value) {
+      alert("Choose payment method first 😭");
+      return;
+    }
+
+    // update order status in orders[]
+    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+    const idx = orders.findIndex(o => o.orderId === lastOrder.orderId);
+
+    if (idx !== -1) {
+      orders[idx].status = "Paid";
+      orders[idx].paymentMethod = method.value;
+      orders[idx].paidAt = new Date().toISOString();
+      localStorage.setItem("orders", JSON.stringify(orders));
+    }
+
+    //update lastOrder too
+    lastOrder.status = "Paid";
+    lastOrder.paymentMethod = method.value;
+    lastOrder.paidAt = new Date().toISOString();
+    localStorage.setItem("lastOrder", JSON.stringify(lastOrder));
+
+    alert("Payment successful ✅");
+    window.location.href = "../Core user pages/receipt.html";
+  });
+});
+</script>
+
+</body>
+</html>

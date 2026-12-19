@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+    <nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+
+</header>
+<main class="container">
+
+  <section class="car-hero">
+    <img src="../assets/img/r35.jpg" alt="Car Image" class="car-main-img">
+  </section>
+
+  <section class="car-info">
+    <div class="car-left">
+      <h2 class="car-title">Nissan GTR R35</h2>
+      <span class="car-badge">JDM</span>
+
+      <p class="car-desc">
+        The Nissan GT-R (R35), famously nicknamed "Godzilla,"
+        is a legendary high-performance sports car produced from 2007 until its
+        final production in August 2025. After 18 years and approximately 48,000 units,
+        the R35 has officially bowed out, making way for a future successor. 
+      </p>
+
+      <div class="car-specs">
+        <div><strong>Engine:</strong> STAGE 2 3.8L Twin Turbo V6</div>
+        <div><strong>Drivetrain:</strong> AWD</div>
+        <div><strong>Power:</strong> 700 HP</div>
+        <div><strong>0–100:</strong> 3.3 sec</div>
+      </div>
+
+      <div class="car-actions">
+      </div>
+    </div>
+    <div class="car-right">
+      <h3>Gallery</h3>
+      <div class="car-gallery">
+        <img src="../assets/img/gtr-1.jpg">
+        <img src="../assets/img/gtr-2.jpg">
+        <img src="../assets/img/gtr-3.jpg">
+      </div>
+    </div>
+  </section>
+  <!--lightbox-->
+<div class="lightbox" id="lightbox">
+  <span class="lightbox-close" id="lightboxClose">&times;</span>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="Preview">
+</div>
+
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxClose = document.getElementById("lightboxClose");
+
+  const galleryImages = document.querySelectorAll(".car-gallery img");
+
+  galleryImages.forEach(img => {
+    img.style.cursor = "pointer";
+
+    img.addEventListener("click", () => {
+      lightboxImg.src = img.src;
+      lightbox.classList.add("show");
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove("show");
+    lightboxImg.src = "";
+  }
+
+  lightboxClose.addEventListener("click", closeLightbox);
+
+  // Close if click outside image
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  // Close with ESC
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+  });
+});
+</script>
+
+</body>
+</html>

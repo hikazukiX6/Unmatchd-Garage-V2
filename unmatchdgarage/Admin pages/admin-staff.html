@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Staff | Unmatchd Garage Admin</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+<section class="hero">
+  <h1>Manage Staff</h1>
+  <p>Add / Edit / Delete staff accounts.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Staff Accounts</h2>
+    <p class="muted">Stored in localStorage as <code>users</code>. Staff are users with role = <code>staff</code>.</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div class="search-wrap" style="max-width:520px;">
+      <input id="search" type="text" placeholder="Search staff name / email...">
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2" id="seedBtn">Seed Sample Staff</button>
+      <button class="btn2" id="clearBtn">Clear Staff</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <!--add/edit staff form-->
+  <section class="about-card" style="margin-top:14px;">
+    <h3 id="formTitle">Add New Staff</h3>
+
+    <form id="staffForm" class="form-grid" autocomplete="off">
+      <input type="hidden" id="editEmail" />
+
+      <div class="form-group">
+        <label>Staff Name</label>
+        <input id="fullName" type="text" placeholder="e.g. Staff One" required />
+      </div>
+
+      <div class="form-group">
+        <label>Email (unique)</label>
+        <input id="email" type="email" placeholder="e.g. staff@unmatchd.com" required />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="text" placeholder="e.g. staff123" required />
+      </div>
+
+      <div class="form-group">
+        <label>Role</label>
+        <select id="role" required>
+          <option value="staff" selected>staff</option>
+          <option value="admin">admin</option>
+          <option value="user">user</option>
+        </select>
+        <small class="muted">Default = staff. You can promote/demote if needed.</small>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; grid-column:1/-1; margin-top:10px;">
+        <button class="btn2 primary" type="submit" id="saveBtn">Add Staff</button>
+        <button class="btn2" type="button" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!--List-->
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Staff List</h3>
+
+    <div class="table-wrap">
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th style="min-width:200px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+
+    <p class="muted" id="emptyText" style="margin-top:10px;"></p>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  //Admin protection
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!currentUser) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+  if (currentUser.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const search = document.getElementById("search");
+  const list = document.getElementById("list");
+  const emptyText = document.getElementById("emptyText");
+  const seedBtn = document.getElementById("seedBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const formTitle = document.getElementById("formTitle");
+  const staffForm = document.getElementById("staffForm");
+  const editEmail = document.getElementById("editEmail");
+  const fullName = document.getElementById("fullName");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const role = document.getElementById("role");
+  const cancelEditBtn = document.getElementById("cancelEditBtn");
+  const saveBtn = document.getElementById("saveBtn");
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem("users") || "[]");
+  }
+  function setUsers(arr) {
+    localStorage.setItem("users", JSON.stringify(arr));
+  }
+
+  function seedStaff() {
+    return [
+      { name: "Staff One", email: "staff1@unmatchd.com", password: "staff123", role: "staff" },
+      { name: "Staff Two", email: "staff2@unmatchd.com", password: "staff123", role: "staff" }
+    ];
+  }
+
+  function onlyStaff(users) {
+    return users.filter(u => (u.role || "user") === "staff");
+  }
+
+  function resetForm() {
+    editEmail.value = "";
+    fullName.value = "";
+    email.value = "";
+    email.disabled = false;
+    password.value = "";
+    role.value = "staff";
+
+    formTitle.textContent = "Add New Staff";
+    saveBtn.textContent = "Add Staff";
+    cancelEditBtn.style.display = "none";
+  }
+
+  function startEdit(u) {
+    editEmail.value = u.email;
+    fullName.value = u.name || "";
+    email.value = u.email || "";
+    email.disabled = true;
+    password.value = u.password || "";
+    role.value = u.role || "staff";
+
+    formTitle.textContent = "Edit Staff";
+    saveBtn.textContent = "Save Changes";
+    cancelEditBtn.style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function render() {
+    const q = (search.value || "").toLowerCase();
+    const users = getUsers();
+    const staff = onlyStaff(users);
+
+    const filtered = staff.filter(u => {
+      const hay = `${u.name} ${u.email}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    list.innerHTML = "";
+    emptyText.textContent = "";
+
+    if (filtered.length === 0) {
+      emptyText.textContent = staff.length === 0
+        ? "No staff accounts yet. Click Seed Sample Staff to generate demo staff."
+        : "No results found.";
+      return;
+    }
+
+    filtered.forEach(u => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${u.name || "-"}</td>
+        <td>${u.email || "-"}</td>
+        <td>${u.role || "staff"}</td>
+        <td>
+          <button class="btn2 primary editBtn" data-email="${u.email}">Edit</button>
+          <button class="btn2 delBtn" data-email="${u.email}">Delete</button>
+        </td>
+      `;
+      list.appendChild(tr);
+    });
+
+    document.querySelectorAll(".editBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.email;
+        const u = getUsers().find(x => x.email === em);
+        if (u) startEdit(u);
+      });
+    });
+
+    document.querySelectorAll(".delBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.email;
+
+        if (!confirm(`Delete staff: ${em}?`)) return;
+
+        const updated = getUsers().filter(x => x.email !== em);
+        setUsers(updated);
+        render();
+      });
+    });
+  }
+
+  // add/Save
+  staffForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const users = getUsers();
+    const newUser = {
+      name: fullName.value.trim(),
+      email: email.value.trim().toLowerCase(),
+      password: password.value,
+      role: role.value
+    };
+
+    if (!newUser.name || !newUser.email || !newUser.password) {
+      alert("Fill all fields 😭");
+      return;
+    }
+
+    //add
+    if (!editEmail.value) {
+      if (users.some(x => x.email === newUser.email)) {
+        alert("Email already exists bro 😤");
+        return;
+      }
+      users.push(newUser);
+      setUsers(users);
+      alert("Staff added ✅");
+      resetForm();
+      render();
+      return;
+    }
+
+    //edit
+    const idx = users.findIndex(x => x.email === editEmail.value);
+    if (idx !== -1) {
+      users[idx] = { ...users[idx], ...newUser, email: users[idx].email };
+      setUsers(users);
+
+      //if editing the currently logged in admin, update currentUser too
+      if (currentUser.email === users[idx].email) {
+        localStorage.setItem("currentUser", JSON.stringify(users[idx]));
+      }
+
+      alert("Staff updated ✅");
+      resetForm();
+      render();
+    }
+  });
+
+  cancelEditBtn.addEventListener("click", resetForm);
+
+  seedBtn.addEventListener("click", () => {
+    const users = getUsers();
+    const existingStaffEmails = new Set(onlyStaff(users).map(s => s.email));
+
+    const add = seedStaff().filter(s => !existingStaffEmails.has(s.email));
+    if (add.length === 0) {
+      alert("staff already exists 😭");
+      return;
+    }
+    setUsers([...users, ...add]);
+    resetForm();
+    render();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (!confirm("You sure you wanna clear ALL staff accounts? (Only staff users) 💀")) return;
+
+    const users = getUsers().filter(u => (u.role || "user") !== "staff");
+    setUsers(users);
+    resetForm();
+    render();
+  });
+
+  search.addEventListener("input", render);
+
+  render();
+});
+</script>
+
+</body>
+</html>

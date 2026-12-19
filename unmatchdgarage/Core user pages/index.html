@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+     <section class="slider">
+  <div class="slider-header">
+    <h2>Featured Builds</h2>
+    <p></p>
+  </div>
+
+  <div class="slider-wrap">
+    <button class="slider-btn" id="prevBtn" aria-label="Previous">‹</button>
+
+    <div class="slider-track" id="sliderTrack">
+      <div class="slide">
+        <img src="../assets/img/slide1.jpg" alt="Featured car 1">
+      </div>
+      <div class="slide">
+        <img src="../assets/img/slide2.jpg" alt="Featured car 2">
+      </div>
+      <div class="slide">
+        <img src="../assets/img/slide3.jpg" alt="Featured car 3">
+      </div>
+    </div>
+
+    <button class="slider-btn" id="nextBtn" aria-label="Next">›</button>
+  </div>
+
+  <div class="dots" id="dots">
+    <span class="dot active" data-index="0"></span>
+    <span class="dot" data-index="1"></span>
+    <span class="dot" data-index="2"></span>
+  </div>
+</section>
+
+    <div class="card">
+        <h2>Welcome to Unmatchd Garage</h2>
+        <p>This platform showcases cars, services, and bookings for automotive enthusiasts.</p>
+    </div>
+    <section class="video-section">
+  <h2 class="section-title">Unmatchd Garage</h2>
+  <p class="section-sub">A quick look at one of our cars!</p>
+
+  <div class="video-card">
+    <video controls playsinline preload="metadata" poster="../assets/img/video-poster.jpg">
+      <source src="../assets/video/intro.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+
+</body>
+</html>

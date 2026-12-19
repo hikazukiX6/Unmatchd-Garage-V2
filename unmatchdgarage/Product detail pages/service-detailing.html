@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+
+  <section class="car-hero">
+    <img src="../assets/img/detailing.jpg" alt="Detailing Package" class="car-main-img">
+  </section>
+
+  <section class="car-info">
+    <div class="car-left">
+      <h2 class="car-title">Detailing Package</h2>
+      <span class="car-badge">Detailing</span>
+
+      <p class="car-desc">
+        A full detailing service to refresh your car’s exterior and interior.
+        Ideal for daily-driven cars, show builds, and pre-event preparation.
+      </p>
+
+      <div class="car-specs">
+        <div><strong>Exterior:</strong> Wash, clay (optional), polish</div>
+        <div><strong>Interior:</strong> Vacuum, wipe-down, deodorize</div>
+        <div><strong>Protection:</strong> Spray sealant (basic)</div>
+        <div><strong>Estimated Time:</strong> 2–4 hours</div>
+      </div>
+
+      <div class="car-actions">
+        <button class="btn2">Save</button>
+        <button class="btn2 primary" id="addDetailBtn">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="car-right">
+      <h3>Gallery</h3>
+      <div class="car-gallery">
+        <img src="../assets/img/detailing-1.jpg" alt="Detailing preview 1">
+        <img src="../assets/img/detailing-2.jpg" alt="Detailing preview 2">
+        <img src="../assets/img/detailing-3.jpg" alt="Detailing preview 3">
+      </div>
+    </div>
+  </section>
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" id="lightboxClose">&times;</span>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="Preview">
+  </div>
+
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script> //js logic
+document.addEventListener("DOMContentLoaded", () => {
+
+  // add to cart
+  const btn = document.getElementById("addDetailBtn");
+
+  btn.addEventListener("click", () => {
+    const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+    if (!user) {
+      alert("Login required to book service 😭");
+      window.location.href = "../Core user pages/login.html";
+      return;
+    }
+
+    const cartKey = `cart_${user.email}`;
+    const cart = JSON.parse(localStorage.getItem(cartKey) || "[]");
+
+    const item = { id: "svc-detail", name: "Detailing Package", price: 80, qty: 1 };
+
+    const existing = cart.find(x => x.id === item.id);
+    if (existing) existing.qty += 1;
+    else cart.push(item);
+
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+    alert("Detailing added to cart ✅");
+  });
+
+  // lightbox
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxClose = document.getElementById("lightboxClose");
+  const galleryImages = document.querySelectorAll(".car-gallery img");
+
+  galleryImages.forEach(img => {
+    img.style.cursor = "pointer";
+    img.addEventListener("click", () => {
+      lightboxImg.src = img.src;
+      lightbox.classList.add("show");
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove("show");
+    lightboxImg.src = "";
+  }
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+  });
+
+});
+</script>
+</body>
+</html>

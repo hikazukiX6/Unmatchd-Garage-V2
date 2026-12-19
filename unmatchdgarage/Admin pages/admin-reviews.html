@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reviews | Unmatchd Garage Admin</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+
+  <!--adminfolder navbar (fixed path this time) -->
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Reviews</h1>
+  <p>Moderate customer ratings and comments.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Customer Reviews</h2>
+    <p class="muted">Reviews are stored in localStorage (demo).</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div class="search-wrap" style="max-width:520px;">
+      <input id="revSearch" type="text" placeholder="Search name / email / comment...">
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2" id="refreshBtn">Refresh</button>
+      <button class="btn2" id="clearBtn">Clear All</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Overview</h3>
+    <div class="car-specs" id="reviewStats">
+      <div><strong>Total Reviews:</strong> -</div>
+      <div><strong>Average Rating:</strong> -</div>
+      <div><strong>5★ Reviews:</strong> -</div>
+      <div><strong>1★ Reviews:</strong> -</div>
+    </div>
+  </section>
+
+  <section id="revList" style="margin-top:16px;"></section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  //ADMIN PROTECTION
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  if (user.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const revList = document.getElementById("revList");
+  const revSearch = document.getElementById("revSearch");
+  const refreshBtn = document.getElementById("refreshBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const reviewStats = document.getElementById("reviewStats");
+
+  function getReviews(){
+    return JSON.parse(localStorage.getItem("reviews") || "[]");
+  }
+
+  function setReviews(list){
+    localStorage.setItem("reviews", JSON.stringify(list));
+  }
+
+  function starString(n){
+    return "★".repeat(n) + "☆".repeat(5 - n);
+  }
+
+  function calcStats(list){
+    const total = list.length;
+    const avg = total ? (list.reduce((s, r) => s + (Number(r.rating) || 0), 0) / total).toFixed(2) : "0.00";
+    const five = list.filter(r => Number(r.rating) === 5).length;
+    const one = list.filter(r => Number(r.rating) === 1).length;
+
+    reviewStats.innerHTML = `
+      <div><strong>Total Reviews:</strong> ${total}</div>
+      <div><strong>Average Rating:</strong> ${avg} / 5</div>
+      <div><strong>5★ Reviews:</strong> ${five}</div>
+      <div><strong>1★ Reviews:</strong> ${one}</div>
+    `;
+  }
+
+  function render(list){
+    revList.innerHTML = "";
+    calcStats(list);
+
+    if (list.length === 0) {
+      revList.innerHTML = `
+        <div class="about-card">
+          <p class="muted">No reviews yet.</p>
+        </div>
+      `;
+      return;
+    }
+
+    list.slice().reverse().forEach(r => {
+      const card = document.createElement("div");
+      card.className = "about-card";
+      card.style.marginBottom = "12px";
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0;">${r.name || "User"} <span style="color:#ff2e2e;">${starString(Number(r.rating)||0)}</span></h3>
+            <p class="muted" style="margin:6px 0 0;">
+              ${r.userEmail || "-"} • ${r.createdAt ? new Date(r.createdAt).toLocaleString() : "-"}
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <span class="car-badge">${Number(r.rating)||0}/5</span>
+          </div>
+        </div>
+
+        <hr class="sum-line">
+
+        <p style="color:#ddd; line-height:1.6; margin:0;">
+          ${r.comment ? r.comment : "—"}
+        </p>
+
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn2 deleteBtn" data-id="${r.id}">Delete</button>
+        </div>
+      `;
+
+      revList.appendChild(card);
+    });
+
+    //delete one
+    document.querySelectorAll(".deleteBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (!confirm("Delete this review?")) return;
+        const updated = getReviews().filter(x => x.id !== id);
+        setReviews(updated);
+        load();
+      });
+    });
+  }
+
+  function load(){
+    const q = (revSearch.value || "").toLowerCase();
+    const list = getReviews();
+
+    const filtered = list.filter(r => {
+      const hay = `${r.name} ${r.userEmail} ${r.comment}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    render(filtered);
+  }
+
+  revSearch.addEventListener("input", load);
+  refreshBtn.addEventListener("click", load);
+
+  clearBtn.addEventListener("click", () => {
+    if (!confirm("Clear ALL reviews? 💀")) return;
+    setReviews([]);
+    load();
+  });
+
+  load();
+});
+</script>
+
+</body>
+</html>

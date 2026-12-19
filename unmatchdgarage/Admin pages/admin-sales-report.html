@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Report | Unmatchd Garage</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+
+  <!--adminfolder navbar (fixed path this time) -->
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Sales Report</h1>
+  <p>Paid orders summary + printable report.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Sales Report</h2>
+    <p class="muted">This report is generated from localStorage orders (demo).</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <div class="search-wrap" style="max-width:240px;">
+        <input id="startDate" type="date">
+      </div>
+      <div class="search-wrap" style="max-width:240px;">
+        <input id="endDate" type="date">
+      </div>
+      <button class="btn2" id="applyFilterBtn">Apply</button>
+      <button class="btn2" id="resetBtn">Reset</button>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2 primary" id="printBtn">Print Report</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Overview</h3>
+    <div class="car-specs" id="reportStats">
+      <div><strong>Total Orders:</strong> -</div>
+      <div><strong>Paid Orders:</strong> -</div>
+      <div><strong>Pending Orders:</strong> -</div>
+      <div><strong>Total Revenue:</strong> RM -</div>
+    </div>
+  </section>
+
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Paid Orders Table</h3>
+    <div class="table-wrap">
+      <table class="receipt-table" id="reportTable">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Paid Date</th>
+            <th>Method</th>
+            <th>Total (RM)</th>
+          </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="noData" style="margin-top:10px;"></p>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  //ADMIN PROTECTION (FIXED admin folder redirect to core pages)
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  if (user.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const reportStats = document.getElementById("reportStats");
+  const reportBody = document.getElementById("reportBody");
+  const noData = document.getElementById("noData");
+
+  const startDate = document.getElementById("startDate");
+  const endDate = document.getElementById("endDate");
+  const applyFilterBtn = document.getElementById("applyFilterBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const printBtn = document.getElementById("printBtn");
+
+  function getOrders() {
+    return JSON.parse(localStorage.getItem("orders") || "[]");
+  }
+
+  function inRange(dateISO, start, end) {
+    const d = new Date(dateISO || Date.now()).getTime();
+    const s = start ? new Date(start).getTime() : null;
+    const e = end ? new Date(end).getTime() + 86400000 - 1 : null; // include end day
+
+    if (s && d < s) return false;
+    if (e && d > e) return false;
+    return true;
+  }
+
+  function render(orders) {
+    reportBody.innerHTML = "";
+    noData.textContent = "";
+
+    const paid = orders.filter(o => o.status === "Paid");
+    const pending = orders.filter(o => o.status === "Pending Payment");
+    const revenue = paid.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+    reportStats.innerHTML = `
+      <div><strong>Total Orders:</strong> ${orders.length}</div>
+      <div><strong>Paid Orders:</strong> ${paid.length}</div>
+      <div><strong>Pending Orders:</strong> ${pending.length}</div>
+      <div><strong>Total Revenue:</strong> RM ${revenue}</div>
+    `;
+
+    if (paid.length === 0) {
+      noData.textContent = "No paid orders found for this period.";
+      return;
+    }
+
+    paid.slice().reverse().forEach(o => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${o.orderId || "-"}</td>
+        <td>${o.customerName || "-"}</td>
+        <td>${o.userEmail || "-"}</td>
+        <td>${o.paidAt ? new Date(o.paidAt).toLocaleString() : "-"}</td>
+        <td>${o.paymentMethod || "-"}</td>
+        <td>${Number(o.total) || 0}</td>
+      `;
+      reportBody.appendChild(tr);
+    });
+  }
+
+  function load() {
+    const orders = getOrders();
+
+    const s = startDate.value || null;
+    const e = endDate.value || null;
+
+    // Filter by paidAt date (if exists), else createdAt
+    const filtered = orders.filter(o => {
+      const dateField = o.paidAt || o.createdAt;
+      return inRange(dateField, s, e);
+    });
+
+    render(filtered);
+  }
+
+  applyFilterBtn.addEventListener("click", load);
+
+  resetBtn.addEventListener("click", () => {
+    startDate.value = "";
+    endDate.value = "";
+    load();
+  });
+
+  printBtn.addEventListener("click", () => window.print());
+
+  load();
+});
+</script>
+
+</body>
+</html>

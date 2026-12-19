@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+    <nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+
+</header>
+<main class="container">
+
+  <section class="car-hero">
+    <img src="../assets/img/rs7-unmatchdwerke.jpg" alt="Car Image" class="car-main-img">
+  </section>
+
+  <section class="car-info">
+    <div class="car-left">
+      <h2 class="car-title">Audi RS7 C7 Unmatchdwerke</h2>
+      <span class="car-badge">EUDM</span>
+
+      <p class="car-desc">
+        The Audi RS7 C7 (2013–2018) is a high-performance luxury sportback featuring
+        a 4.0-liter twin-turbo V8 engine, generating 560 PS (552 hp) to 605 hp (Performance model).
+        Unmatchd features a stage 3 tune and modified internals such as high-flow hybrid turbochargers,
+         high-flow exhaust manifolds, upgraded intercooler and heat exchanger, and a custom software mapping.
+         
+      </p>
+      <div class="car-specs">
+        <div><strong>Engine:</strong> Stage 3 Twin Turbo V8</div>
+        <div><strong>Drivetrain:</strong> Quattro AWD</div>
+        <div><strong>Power:</strong> 900 HP</div>
+        <div><strong>0–100:</strong> 2.9 sec</div>
+      </div>
+
+      <div class="car-actions">
+      </div>
+    </div>
+
+    <div class="car-right">
+      <h3>Gallery</h3>
+      <div class="car-gallery">
+        <img src="../assets/img/rs7-1.jpg">
+        <img src="../assets/img/rs7-2.jpg">
+        <img src="../assets/img/rs7-3.jpg">
+      </div>
+    </div>
+  </section>
+  <!--lightbox-->s
+<div class="lightbox" id="lightbox">
+  <span class="lightbox-close" id="lightboxClose">&times;</span>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="Preview">
+</div>
+</main>
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxClose = document.getElementById("lightboxClose");
+  const galleryImages = document.querySelectorAll(".car-gallery img");
+  galleryImages.forEach(img => {
+    img.style.cursor = "pointer";
+    img.addEventListener("click", () => {
+      lightboxImg.src = img.src;
+      lightbox.classList.add("show");
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.classList.remove("show");
+    lightboxImg.src = "";
+  }
+  lightboxClose.addEventListener("click", closeLightbox);
+
+  // close if click outside image
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  //close pakai ESC key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+  });
+});
+</script>
+
+</body>
+</html>

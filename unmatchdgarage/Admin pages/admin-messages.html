@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages | Unmatchd Garage Admin</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+
+  <!--adminfolder navbar (fixed path this time) -->
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Messages</h1>
+  <p>View contact form submissions.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Inbox</h2>
+    <p class="muted">Messages are stored in localStorage (demo).</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div class="search-wrap" style="max-width:520px;">
+      <input id="msgSearch" type="text" placeholder="Search name / email / subject...">
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2" id="refreshBtn">Refresh</button>
+      <button class="btn2" id="clearBtn">Clear All</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <section id="msgList" style="margin-top:16px;"></section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  //ADMIN PROTECTION
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  if (user.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const msgList = document.getElementById("msgList");
+  const msgSearch = document.getElementById("msgSearch");
+  const refreshBtn = document.getElementById("refreshBtn");
+  const clearBtn = document.getElementById("clearBtn");
+
+  function getMsgs(){
+    return JSON.parse(localStorage.getItem("messages") || "[]");
+  }
+
+  function setMsgs(list){
+    localStorage.setItem("messages", JSON.stringify(list));
+  }
+
+  function render(list){
+    msgList.innerHTML = "";
+
+    if (list.length === 0) {
+      msgList.innerHTML = `
+        <div class="about-card">
+          <p class="muted">No messages yet.</p>
+        </div>
+      `;
+      return;
+    }
+
+    list.slice().reverse().forEach(m => {
+      const card = document.createElement("div");
+      card.className = "about-card";
+      card.style.marginBottom = "12px";
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h3 style="margin:0;">${m.subject || "(No subject)"}</h3>
+            <p class="muted" style="margin:6px 0 0;">
+              <strong>${m.name || "-"}</strong> • ${m.email || "-"}
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <p class="muted" style="margin:0;">${m.createdAt ? new Date(m.createdAt).toLocaleString() : "-"}</p>
+          </div>
+        </div>
+
+        <hr class="sum-line">
+
+        <p style="color:#ddd; line-height:1.6; margin:0;">
+          ${m.message ? m.message : "—"}
+        </p>
+
+        <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <a class="btn2 primary" href="mailto:${m.email}?subject=Re:%20${encodeURIComponent(m.subject || "Message")}">Reply</a>
+          <button class="btn2 deleteBtn" data-id="${m.id}">Delete</button>
+        </div>
+      `;
+
+      msgList.appendChild(card);
+    });
+
+    //delete one
+    document.querySelectorAll(".deleteBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (!confirm("Delete this message?")) return;
+        const updated = getMsgs().filter(x => x.id !== id);
+        setMsgs(updated);
+        load();
+      });
+    });
+  }
+
+  function load(){
+    const q = (msgSearch.value || "").toLowerCase();
+    const msgs = getMsgs();
+
+    const filtered = msgs.filter(m => {
+      const hay = `${m.name} ${m.email} ${m.subject}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    render(filtered);
+  }
+
+  msgSearch.addEventListener("input", load);
+  refreshBtn.addEventListener("click", load);
+
+  clearBtn.addEventListener("click", () => {
+    if (!confirm("Clear ALL messages? 💀")) return;
+    setMsgs([]);
+    load();
+  });
+
+  load();
+});
+</script>
+
+</body>
+</html>

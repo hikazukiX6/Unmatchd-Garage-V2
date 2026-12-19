@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Members | Unmatchd Garage Admin</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Manage Members</h1>
+  <p>Add / Edit / Delete user accounts.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Members</h2>
+    <p class="muted">Stored in localStorage as <code>users</code> (demo).</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div class="search-wrap" style="max-width:520px;">
+      <input id="search" type="text" placeholder="Search name / email / role...">
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2" id="seedBtn">Seed Sample</button>
+      <button class="btn2" id="clearBtn">Clear All</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <!--add/edit form-->
+  <section class="about-card" style="margin-top:14px;">
+    <h3 id="formTitle">Add New Member</h3>
+
+    <form id="memberForm" class="form-grid" autocomplete="off">
+      <input type="hidden" id="editEmail" />
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="fullName" type="text" placeholder="e.g. Akira Hikazuki" required />
+      </div>
+
+      <div class="form-group">
+        <label>Email (unique)</label>
+        <input id="email" type="email" placeholder="e.g. user@gmail.com" required />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="text" placeholder="e.g. SIXSEVEN67" required />
+      </div>
+
+      <div class="form-group">
+        <label>Role</label>
+        <select id="role" required>
+          <option value="user">user</option>
+          <option value="admin">admin</option>
+          <option value="staff">staff</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; grid-column:1/-1; margin-top:10px;">
+        <button class="btn2 primary" type="submit" id="saveBtn">Add Member</button>
+        <button class="btn2" type="button" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!--list-->
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Member List</h3>
+
+    <div class="table-wrap">
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th style="min-width:200px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+
+    <p class="muted" id="emptyText" style="margin-top:10px;"></p>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  //admin protection
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!currentUser) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+  if (currentUser.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const search = document.getElementById("search");
+  const list = document.getElementById("list");
+  const emptyText = document.getElementById("emptyText");
+  const seedBtn = document.getElementById("seedBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const formTitle = document.getElementById("formTitle");
+  const memberForm = document.getElementById("memberForm");
+  const editEmail = document.getElementById("editEmail");
+  const fullName = document.getElementById("fullName");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const role = document.getElementById("role");
+  const cancelEditBtn = document.getElementById("cancelEditBtn");
+  const saveBtn = document.getElementById("saveBtn");
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem("users") || "[]");
+  }
+  function setUsers(arr) {
+    localStorage.setItem("users", JSON.stringify(arr));
+  }
+
+  function seedUsers() {
+    return [
+      { name: "Admin Boss", email: "admin@unmatchd.com", password: "admin123", role: "admin" },
+      { name: "Staff One", email: "staff@unmatchd.com", password: "staff123", role: "staff" },
+      { name: "Member One", email: "member@unmatchd.com", password: "123456", role: "user" }
+    ];
+  }
+
+  function resetForm() {
+    editEmail.value = "";
+    fullName.value = "";
+    email.value = "";
+    email.disabled = false;
+    password.value = "";
+    role.value = "user";
+
+    formTitle.textContent = "Add New Member";
+    saveBtn.textContent = "Add Member";
+    cancelEditBtn.style.display = "none";
+  }
+  function startEdit(u) {
+    editEmail.value = u.email;
+    fullName.value = u.name || "";
+    email.value = u.email || "";
+    email.disabled = true; // keep email unique key
+    password.value = u.password || "";
+    role.value = u.role || "user";
+
+    formTitle.textContent = "Edit Member";
+    saveBtn.textContent = "Save Changes";
+    cancelEditBtn.style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function render() {
+    const q = (search.value || "").toLowerCase();
+    const users = getUsers();
+
+    const filtered = users.filter(u => {
+      const hay = `${u.name} ${u.email} ${u.role}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    list.innerHTML = "";
+    emptyText.textContent = "";
+
+    if (filtered.length === 0) {
+      emptyText.textContent = users.length === 0
+        ? "No users yet. Click Seed Sample to generate demo accounts."
+        : "No results found.";
+      return;
+    }
+    filtered.forEach(u => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${u.name || "-"}</td>
+        <td>${u.email || "-"}</td>
+        <td>${u.role || "user"}</td>
+        <td>
+          <button class="btn2 primary editBtn" data-email="${u.email}">Edit</button>
+          <button class="btn2 delBtn" data-email="${u.email}">Delete</button>
+        </td>
+      `;
+      list.appendChild(tr);
+    });
+    //edit handlers
+    document.querySelectorAll(".editBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.email;
+        const u = getUsers().find(x => x.email === em);
+        if (u) startEdit(u);
+      });
+    });
+
+    //delete handlers
+    document.querySelectorAll(".delBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.email;
+
+        //prevent deleting currentuser
+        if (currentUser.email === em) {
+          alert("Bro you cannot delete your own admin account 😭");
+          return;
+        }
+
+        if (!confirm(`Delete member: ${em}?`)) return;
+
+        const updated = getUsers().filter(x => x.email !== em);
+        setUsers(updated);
+        render();
+      });
+    });
+  }
+  // add/save
+  memberForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const users = getUsers();
+    const newUser = {
+      name: fullName.value.trim(),
+      email: email.value.trim().toLowerCase(),
+      password: password.value,
+      role: role.value
+    };
+
+    if (!newUser.name || !newUser.email || !newUser.password) {
+      alert("Fill all fields 😭");
+      return;
+    }
+
+    //add
+    if (!editEmail.value) {
+      if (users.some(x => x.email === newUser.email)) {
+        alert("Email already exists bro 😤");
+        return;
+      }
+      users.push(newUser);
+      setUsers(users);
+      alert("Member added ✅");
+      resetForm();
+      render();
+      return;
+    }
+
+    //edit
+    const idx = users.findIndex(x => x.email === editEmail.value);
+    if (idx !== -1) {
+      users[idx] = { ...users[idx], ...newUser, email: users[idx].email }; // keep email
+      setUsers(users);
+
+      //if editing the currently logged in admin, update currentUser too
+      if (currentUser.email === users[idx].email) {
+        localStorage.setItem("currentUser", JSON.stringify(users[idx]));
+      }
+
+      alert("Member updated ✅");
+      resetForm();
+      render();
+    }
+  });
+
+  cancelEditBtn.addEventListener("click", resetForm);
+
+  seedBtn.addEventListener("click", () => {
+    if (!confirm("Seed sample users? (This will overwrite users list)")) return;
+    setUsers(seedUsers());
+    resetForm();
+    render();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (!confirm("Clear ALL users? 💀")) return;
+    setUsers([]);
+    resetForm();
+    render();
+  });
+
+  search.addEventListener("input", render);
+  //if no users exist, auto-seed(demo purpose)
+  if (getUsers().length === 0) setUsers(seedUsers());
+  render();
+});
+</script>
+
+</body>
+</html>

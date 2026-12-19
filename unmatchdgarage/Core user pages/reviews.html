@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+ <nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Reviews</h2>
+    <p>Drop a rating + comment to help improve Unmatchd Garage.</p>
+  </section>
+
+  <section class="reviews-wrap">
+    <!--reviewform-->
+    <div class="review-card">
+      <h3>Leave a Review</h3>
+
+      <form id="reviewForm" class="checkout-form">
+        <label>Rating</label>
+        <div class="stars" id="stars">
+          <span class="star" data-value="1">★</span>
+          <span class="star" data-value="2">★</span>
+          <span class="star" data-value="3">★</span>
+          <span class="star" data-value="4">★</span>
+          <span class="star" data-value="5">★</span>
+        </div>
+        <p class="muted" id="ratingText">Select a rating</p>
+
+        <label>Comment</label>
+        <textarea id="comment" rows="5" required placeholder="Write your feedback..."></textarea>
+
+        <button type="submit" class="btn-auth">Submit Review</button>
+      </form>
+    </div>
+
+    <!--list-->
+    <div class="review-card">
+      <h3>Latest Reviews</h3>
+      <div id="reviewList" class="review-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script> //js logic
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+
+  const stars = document.querySelectorAll(".star");
+  const ratingText = document.getElementById("ratingText");
+  const commentEl = document.getElementById("comment");
+  const reviewList = document.getElementById("reviewList");
+  const form = document.getElementById("reviewForm");
+
+  let rating = 0;
+
+  function paintStars(value){
+    stars.forEach(s => {
+      const v = Number(s.dataset.value);
+      s.classList.toggle("active", v <= value);
+    });
+  }
+
+  stars.forEach(star => {
+    star.addEventListener("click", () => {
+      rating = Number(star.dataset.value);
+      paintStars(rating);
+      ratingText.textContent = `Rating: ${rating}/5`;
+    });
+  });
+
+  function getReviews(){
+    return JSON.parse(localStorage.getItem("reviews") || "[]");
+  }
+
+  function setReviews(list){
+    localStorage.setItem("reviews", JSON.stringify(list));
+  }
+
+  function renderReviews(){
+    const list = getReviews().slice().reverse();// newest  order first
+    reviewList.innerHTML = "";
+
+    if (list.length === 0) {
+      reviewList.innerHTML = `<p class="muted">No reviews yet. Be the first!</p>`;
+      return;
+    }
+
+    list.slice(0, 10).forEach(r => {
+      const div = document.createElement("div");
+      div.className = "review-item";
+      div.innerHTML = `
+        <div class="top">
+          <div>
+            <div class="name">${r.name}</div>
+            <div class="date">${new Date(r.createdAt).toLocaleString()}</div>
+          </div>
+          <div class="rating">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
+        </div>
+        <p>${r.comment}</p>
+      `;
+      reviewList.appendChild(div);
+    });
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const comment = commentEl.value.trim();
+    if (!rating) {
+      alert("Choose rating first 😭");
+      return;
+    }
+    if (!comment) {
+      alert("Write a comment first 😭");
+      return;
+    }
+    const review = {
+      id: "REV-" + Date.now(),
+      userEmail: user.email,
+      name: user.name || "User",
+      rating,
+      comment,
+      createdAt: new Date().toISOString()
+    };
+
+    const list = getReviews();
+    list.push(review);
+    setReviews(list);
+
+    // reset
+    rating = 0;
+    paintStars(0);
+    ratingText.textContent = "Select a rating";
+    commentEl.value = "";
+
+    alert("Review submitted ✅");
+    renderReviews();
+  });
+
+  renderReviews();
+});
+</script>
+</body>
+</html>

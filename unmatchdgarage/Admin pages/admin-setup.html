@@ -1,0 +1,105 @@
+<!DOCTYPE html> <!--NOTE: THIS PAGE IS FOR CREATING ADMIN ACCOUNTS ONLY-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+  <section class="page-head">
+    <h2>Admin Setup (One Time)</h2>
+    <p>Create an admin account for Unmatchd Garage.</p>
+  </section>
+
+  <div class="auth-card">
+    <form id="adminSetupForm">
+      <label>Admin Name</label>
+      <input type="text" id="aName" required>
+
+      <label>Admin Email</label>
+      <input type="email" id="aEmail" required>
+
+      <label>Password</label>
+      <input type="password" id="aPass" required minlength="6">
+
+      <button type="submit" class="btn-auth">Create Admin</button>
+    </form>
+
+    <p class="muted" id="setupStatus" style="margin-top:10px;"></p>
+  </div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("adminSetupForm");
+  const status = document.getElementById("setupStatus");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("aName").value.trim();
+    const email = document.getElementById("aEmail").value.trim().toLowerCase();
+    const password = document.getElementById("aPass").value;
+
+    const users = JSON.parse(localStorage.getItem("users") || "[]");
+
+    const exists = users.some(u => u.email === email);
+    if (exists) {
+      status.textContent = "This email already exists 💀";
+      return;
+    }
+
+    users.push({
+      id: Date.now(),
+      name,
+      email,
+      password,
+      role: "admin"
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+    status.textContent = "Admin account created ✅ You can login now.";
+    form.reset();
+  });
+});
+</script>
+
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+
+</body>
+</html>

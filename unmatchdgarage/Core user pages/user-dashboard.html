@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatchd Garage</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+</div>
+<nav>
+  <a href="../Core user pages/index.html">Home</a>
+  <a href="../Core user pages/about.html">About</a>
+  <a href="../Core user pages/products.html">Cars & Services</a>
+  <a href="../Core user pages/contact.html">Contact</a>
+  <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a> <!--admin-->
+
+  <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+  <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+    <img src="../assets/img/cart.png" alt="Cart">
+    <span class="cart-count" id="navCartCount">0</span>
+  </a>
+
+  <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+    <h1>Where Cars Meet Culture</h1>
+    <p>Showcase. Modify. Experience.</p>
+</section>
+
+<main class="container">
+  <section class="dash-head">
+    <h2 id="welcomeText">Welcome 👋</h2>
+    <p id="userEmail" class="muted">Loading...</p>
+  </section>
+
+  <section class="dash-grid">
+    <div class="dash-card">
+      <h3>Browse Cars & Services</h3>
+      <p>Explore builds and book services anytime.</p>
+      <a class="btn2 primary" href="../Core user pages/products.html">Go to Cars & Services</a>
+    </div>
+
+    <div class="dash-card">
+      <h3>Your Cart</h3>
+      <p>Continue checkout or review your services.</p>
+      <a class="btn2" href="../Core user pages/cart.html">Open Cart</a>
+    </div>
+
+    <div class="dash-card">
+      <h3>Leave a Review</h3>
+      <p>Rate your experience and drop a comment.</p>
+      <a class="btn2" href="../Core user pages/reviews.html">Go to Reviews</a>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>
+    <p>© 2026 Unmatchd Garage | Precision Meets Brute Force</p>
+</footer>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+  // if user not logged in, redirect to login
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+  document.getElementById("welcomeText").textContent = `Welcome, ${user.name} 👋`;
+  document.getElementById("userEmail").textContent = user.email;
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("currentUser");
+    alert("Logged out ✅");
+    window.location.href = "../Core user pages/login.html";
+  });
+});
+</script>
+
+</body>
+</html>

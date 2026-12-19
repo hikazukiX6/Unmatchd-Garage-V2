@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Products | Unmatchd Garage Admin</title>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="../assets/img/logo.png" alt="Unmatchd Garage Logo">
+  </div>
+
+  <!-- ✅ Admin-folder navbar -->
+  <nav>
+    <a href="../Core user pages/index.html">Home</a>
+    <a href="../Core user pages/about.html">About</a>
+    <a href="../Core user pages/products.html">Cars & Services</a>
+    <a href="../Core user pages/contact.html">Contact</a>
+
+    <a href="../Admin pages/admin-dashboard.html" id="adminBtn" style="display:none;">Admin</a>
+    <a href="../Core user pages/user-dashboard.html" id="dashboardBtn" style="display:none;">Dashboard</a>
+
+    <a href="../Core user pages/cart.html" class="cart-nav" id="cartNav">
+      <img src="../assets/img/cart.png" alt="Cart">
+      <span class="cart-count" id="navCartCount">0</span>
+    </a>
+
+    <a href="../Core user pages/login.html" class="btn" id="authBtn">Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Manage Products</h1>
+  <p>Add / Edit / Delete cars & services (CRUD).</p>
+</section>
+
+<main class="container">
+
+  <section class="page-head">
+    <h2>Products & Services</h2>
+    <p class="muted">Stored in localStorage as <code>products</code> (demo).</p>
+  </section>
+
+  <section class="toolbar admin-toolbar">
+    <div class="search-wrap" style="max-width:520px;">
+      <input id="search" type="text" placeholder="Search name / category / id...">
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn2" id="seedBtn">Seed Default</button>
+      <button class="btn2" id="clearBtn">Clear All</button>
+      <a class="btn2" href="../Admin pages/admin-dashboard.html">Back</a>
+    </div>
+  </section>
+
+  <!-- ✅ Add / Edit form -->
+  <section class="about-card" style="margin-top:14px;">
+    <h3 id="formTitle">Add New Product</h3>
+
+    <form id="productForm" class="form-grid" autocomplete="off">
+      <input type="hidden" id="editId" />
+
+      <div class="form-group">
+        <label>Product ID</label>
+        <input id="pid" type="text" placeholder="e.g. car-rs5 (unique)" required />
+      </div>
+
+      <div class="form-group">
+        <label>Name</label>
+        <input id="name" type="text" placeholder="e.g. Audi RS5 Sportback" required />
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select id="category" required>
+          <option value="EUDM">EUDM</option>
+          <option value="JDM">JDM</option>
+          <option value="USDM">USDM</option>
+          <option value="Cinematics">Cinematics</option>
+          <option value="Detailing">Detailing</option>
+          <option value="Wraps">Wraps</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Price (RM)</label>
+        <input id="price" type="number" min="0" step="1" placeholder="0 for Showcase" required />
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>Description</label>
+        <input id="desc" type="text" placeholder="Short description..." required />
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>Image Path</label>
+        <input id="img" type="text" placeholder="../assets/img/rs5.jpg" required />
+        <small class="muted">Tip: keep it consistent with your products page paths.</small>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>Details Page Link</label>
+        <input id="link" type="text" placeholder="../Product detail pages/car-rs5.html" required />
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; grid-column:1/-1; margin-top:10px;">
+        <button class="btn2 primary" type="submit" id="saveBtn">Add Product</button>
+        <button class="btn2" type="button" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ✅ List -->
+  <section class="about-card" style="margin-top:14px;">
+    <h3>Current Products</h3>
+    <div class="table-wrap">
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th style="min-width:180px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="emptyText" style="margin-top:10px;"></p>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Unmatchd Garage | Admin Panel</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // 🔒 Admin protection (Admin folder)
+  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+  if (!user) {
+    alert("Please login first 😭");
+    window.location.href = "../Core user pages/login.html";
+    return;
+  }
+  if (user.role !== "admin") {
+    alert("Admins only 🛠️");
+    window.location.href = "../Core user pages/user-dashboard.html";
+    return;
+  }
+
+  const search = document.getElementById("search");
+  const list = document.getElementById("list");
+  const emptyText = document.getElementById("emptyText");
+
+  const seedBtn = document.getElementById("seedBtn");
+  const clearBtn = document.getElementById("clearBtn");
+
+  const formTitle = document.getElementById("formTitle");
+  const productForm = document.getElementById("productForm");
+  const editId = document.getElementById("editId");
+  const pid = document.getElementById("pid");
+  const name = document.getElementById("name");
+  const category = document.getElementById("category");
+  const price = document.getElementById("price");
+  const desc = document.getElementById("desc");
+  const img = document.getElementById("img");
+  const link = document.getElementById("link");
+  const cancelEditBtn = document.getElementById("cancelEditBtn");
+  const saveBtn = document.getElementById("saveBtn");
+
+  function defaultProducts() {
+    // ITEMS FOR CRUD STUFF
+    return [
+      { id: "car-rs5", name: "Audi RS5 Sportback", category: "EUDM", desc: "2.9TT • Quattro • Coupe sedan vibe", price: 0, img: "../assets/img/rs5.jpg", link: "../Product detail pages/car-rs5.html" },
+      { id: "car-g82", name: "BMW G82 M4 Comp", category: "EUDM", desc: "S58 • track monster", price: 0, img: "../assets/img/m4.jpg", link: "../Product detail pages/car-m4.html" },
+      { id: "car-r35", name: "Nissan GT-R R35", category: "JDM", desc: "VR38 • AWD • godzilla", price: 0, img: "../assets/img/r35.jpg", link: "../Product detail pages/car-gtr.html" },
+      { id: "svc-cine", name: "Cinematic Package", category: "Cinematics", desc: "Roll-by shots + color grade", price: 120, img: "../assets/img/cinematic.jpg", link: "../Product detail pages/service-cinematic.html" },
+      { id: "svc-detail", name: "Detailing Package", category: "Detailing", desc: "Wash • polish • interior clean", price: 80, img: "../assets/img/detailing.jpg", link: "../Product detail pages/service-detailing.html" },
+      { id: "svc-wrap", name: "Wrap Design", category: "Wraps", desc: "Custom concept + mockup", price: 60, img: "../assets/img/wrap.jpg", link: "../Product detail pages/service-wrap.html" },
+      { id: "car-e53", name: "Mercedes-AMG W213 E53 Coupe", category: "EUDM", desc: "AMG daily • smooth + fast", price: 0, img: "../assets/img/e53.jpg", link: "../Product detail pages/car-e53.html" },
+      { id: "car-s650", name: "Ford Mustang S650 GT", category: "USDM", desc: "V8 energy • muscle icon", price: 0, img: "../assets/img/mustang-s650.jpg", link: "../Product detail pages/car-s650.html" },
+      { id: "car-gli", name: "Volkswagen Jetta GLI", category: "USDM", desc: "Turbo sedan • fun daily", price: 0, img: "../assets/img/jetta-gli.jpg", link: "../Product detail pages/car-gli.html" },
+      { id: "car-rs7uw", name: "Audi C7 RS7 Unmatchdwerke", category: "EUDM", desc: "Villain spec • wide + brutal", price: 0, img: "../assets/img/rs7unmatchdwerke.jpg", link: "../Product detail pages/car-rs7uw.html" },
+      { id: "car-cle53uw", name: "Mercedes-AMG CLE53 Unmatchdwerke", category: "EUDM", desc: "New-gen coupe • tuned aesthetic", price: 0, img: "../assets/img/cle53unmatchdwerke.jpg", link: "../Product detail pages/car-cle53uw.html" },
+      { id: "car-x5m", name: "BMW X5M Competition", category: "EUDM", desc: "SUV but make it violent", price: 0, img: "../assets/img/x5m.jpg", link: "../Product detail pages/car-x5m.html" }
+    ];
+  }
+
+  function getProducts() {
+    return JSON.parse(localStorage.getItem("products") || "[]");
+  }
+
+  function setProducts(arr) {
+    localStorage.setItem("products", JSON.stringify(arr));
+  }
+
+  function resetForm() {
+    editId.value = "";
+    pid.value = "";
+    pid.disabled = false;
+    name.value = "";
+    category.value = "EUDM";
+    price.value = 0;
+    desc.value = "";
+    img.value = "";
+    link.value = "";
+
+    formTitle.textContent = "Add New Product";
+    saveBtn.textContent = "Add Product";
+    cancelEditBtn.style.display = "none";
+  }
+
+  function startEdit(item) {
+    editId.value = item.id;
+    pid.value = item.id;
+    pid.disabled = true;
+
+    name.value = item.name;
+    category.value = item.category;
+    price.value = item.price;
+    desc.value = item.desc;
+    img.value = item.img;
+    link.value = item.link;
+
+    formTitle.textContent = "Edit Product";
+    saveBtn.textContent = "Save Changes";
+    cancelEditBtn.style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function render() {
+    const q = (search.value || "").toLowerCase();
+    const products = getProducts();
+
+    const filtered = products.filter(p => {
+      const hay = `${p.id} ${p.name} ${p.category}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    list.innerHTML = "";
+    emptyText.textContent = "";
+
+    if (filtered.length === 0) {
+      emptyText.textContent = products.length === 0
+        ? "No products yet. Click Seed Default to add sample data."
+        : "No results found.";
+      return;
+    }
+
+    filtered.forEach(p => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${p.id}</td>
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>${p.price > 0 ? "RM " + p.price : "Showcase"}</td>
+        <td>
+          <button class="btn2 primary editBtn" data-id="${p.id}">Edit</button>
+          <button class="btn2 delBtn" data-id="${p.id}">Delete</button>
+        </td>
+      `;
+      list.appendChild(tr);
+    });
+
+    document.querySelectorAll(".editBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const item = getProducts().find(x => x.id === id);
+        if (item) startEdit(item);
+      });
+    });
+
+    document.querySelectorAll(".delBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        if (!confirm(`Delete product: ${id}?`)) return;
+        const updated = getProducts().filter(x => x.id !== id);
+        setProducts(updated);
+        render();
+      });
+    });
+  }
+
+  // Form submit (Add / Save)
+  productForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const products = getProducts();
+    const newItem = {
+      id: pid.value.trim(),
+      name: name.value.trim(),
+      category: category.value,
+      price: Number(price.value) || 0,
+      desc: desc.value.trim(),
+      img: img.value.trim(),
+      link: link.value.trim()
+    };
+
+    if (!newItem.id || !newItem.name) {
+      alert("Please fill ID + Name 😭");
+      return;
+    }
+
+    // Add
+    if (!editId.value) {
+      if (products.some(x => x.id === newItem.id)) {
+        alert("ID already exists bro. Use a unique one 😤");
+        return;
+      }
+      products.push(newItem);
+      setProducts(products);
+      alert("Product added ✅");
+      resetForm();
+      render();
+      return;
+    }
+
+    // Edit
+    const idx = products.findIndex(x => x.id === editId.value);
+    if (idx !== -1) {
+      products[idx] = { ...products[idx], ...newItem, id: products[idx].id }; // keep same id
+      setProducts(products);
+      alert("Product updated ✅");
+      resetForm();
+      render();
+    }
+  });
+
+  cancelEditBtn.addEventListener("click", resetForm);
+
+  seedBtn.addEventListener("click", () => {
+    if (!confirm("Seed default products? (This will overwrite existing list)")) return;
+    setProducts(defaultProducts());
+    resetForm();
+    render();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (!confirm("Clear ALL products? 💀")) return;
+    setProducts([]);
+    resetForm();
+    render();
+  });
+
+  search.addEventListener("input", render);
+
+  // Auto-seed if empty (first run)
+  if (getProducts().length === 0) setProducts(defaultProducts());
+  render();
+});
+</script>
+
+</body>
+</html>
