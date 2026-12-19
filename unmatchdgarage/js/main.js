@@ -101,7 +101,25 @@ updateNavCart();
   const searchInput = document.getElementById("searchInput");
   const cartCount = document.getElementById("cartCount");
   if (grid) {
-    const items = JSON.parse(localStorage.getItem("products") || "[]");
+    // seed default products if none saved yet (so visitors don't see an empty page)
+    let items = JSON.parse(localStorage.getItem("products") || "[]");
+    if (!Array.isArray(items) || items.length === 0) {
+      items = [
+        { id: "car-rs5", name: "Audi RS5 Sportback", category: "EUDM", desc: "2.9TT • Quattro • Coupe sedan vibe", price: 0, img: "../assets/img/rs5.jpg", link: "../Product detail pages/car-rs5.html" },
+        { id: "car-g82", name: "BMW G82 M4 Comp", category: "EUDM", desc: "S58 • track monster", price: 0, img: "../assets/img/m4.jpg", link: "../Product detail pages/car-m4.html" },
+        { id: "car-r35", name: "Nissan GT-R R35", category: "JDM", desc: "VR38 • AWD • godzilla", price: 0, img: "../assets/img/r35.jpg", link: "../Product detail pages/car-gtr.html" },
+        { id: "svc-cine", name: "Cinematic Package", category: "Cinematics", desc: "Roll-by shots + color grade", price: 120, img: "../assets/img/cinematic.jpg", link: "../Product detail pages/service-cinematic.html" },
+        { id: "svc-detail", name: "Detailing Package", category: "Detailing", desc: "Wash • polish • interior clean", price: 80, img: "../assets/img/detailing.jpg", link: "../Product detail pages/service-detailing.html" },
+        { id: "svc-wrap", name: "Wrap Design", category: "Wraps", desc: "Custom concept + mockup", price: 60, img: "../assets/img/wrap.jpg", link: "../Product detail pages/service-wrap.html" },
+        { id: "car-e53", name: "Mercedes-AMG W213 E53 Coupe", category: "EUDM", desc: "AMG daily • smooth + fast", price: 0, img: "../assets/img/e53.jpg", link: "../Product detail pages/car-e53.html" },
+        { id: "car-s650", name: "Ford Mustang S650 GT", category: "USDM", desc: "V8 energy • muscle icon", price: 0, img: "../assets/img/mustang-s650.jpg", link: "../Product detail pages/car-s650.html" },
+        { id: "car-gli", name: "Volkswagen Jetta GLI", category: "USDM", desc: "Turbo sedan • fun daily", price: 0, img: "../assets/img/jetta-gli.jpg", link: "../Product detail pages/car-gli.html" },
+        { id: "car-rs7uw", name: "Audi C7 RS7 Unmatchdwerke", category: "EUDM", desc: "Villain spec • wide + brutal", price: 0, img: "../assets/img/rs7unmatchdwerke.jpg", link: "../Product detail pages/car-rs7uw.html" },
+        { id: "car-cle53uw", name: "Mercedes-AMG CLE53 Unmatchdwerke", category: "EUDM", desc: "New-gen coupe • tuned aesthetic", price: 0, img: "../assets/img/cle53unmatchdwerke.jpg", link: "../Product detail pages/car-cle53uw.html" },
+        { id: "car-x5m", name: "BMW X5M Competition", category: "EUDM", desc: "SUV but make it violent", price: 0, img: "../assets/img/x5m.jpg", link: "../Product detail pages/car-x5m.html" }
+      ];
+      localStorage.setItem("products", JSON.stringify(items));
+    }
     let activeCategory = "all";
     //userspecific cart
     function getCartKey() {
